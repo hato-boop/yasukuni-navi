@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1f1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>靖国神社ナビ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--paper:#f6f1e7;--ink:#2b2620;--muted:#6f6455;--shu:#a83226;--shu2:#7a1f1f;--gold:#b08a3e;--line:#ddd0b8;--card:#fffdf7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;line-height:1.75;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#8c2b20,#7a1f1f);color:#f7ecd9;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;box-shadow:0 2px 10px rgba(60,30,10,.25)}
+header h1{margin:0;font-size:22px;letter-spacing:.14em;font-weight:700}
+header .sub{font-size:12px;opacity:.92;letter-spacing:.06em}
+main{max-width:680px;margin:0 auto;padding:14px 14px 24px}
+section.tab{display:none}
+section.tab.active{display:block}
+h2{font-size:19px;letter-spacing:.1em;border-bottom:2px solid var(--gold);padding-bottom:6px;margin:20px 0 12px}
+h2:first-child{margin-top:4px}
+p{margin:8px 0}
+.small{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 4px rgba(80,60,20,.08)}
+.notice{background:#fbf3df;border:1px solid #e3cf9e;border-radius:12px;padding:10px 14px;font-size:14px;margin:12px 0}
+table.hours{width:100%;border-collapse:collapse;font-size:14px}
+table.hours th,table.hours td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.hours th{white-space:nowrap;color:var(--shu2);font-weight:700}
+.mapwrap{background:linear-gradient(180deg,#f3ecd9,#ece0c6);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 1px 5px rgba(80,60,20,.1)}
+.mapwrap svg{display:block;width:100%;height:auto}
+.pin{cursor:pointer}
+.pin circle.core{fill:var(--shu);stroke:#fff8ea;stroke-width:2.5}
+.pin text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:sans-serif}
+.pin .halo{fill:rgba(168,50,38,.18)}
+.pin.sel circle.core{fill:var(--gold)}
+.pin:focus{outline:none}
+.pin:focus circle.core{stroke:var(--ink);stroke-width:3}
+.areachips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;-webkit-overflow-scrolling:touch}
+.areachips button{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer}
+.areachips button.sel{background:var(--shu);border-color:var(--shu);color:#fff}
+.areacard .no{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--shu);color:#fff;font-weight:700;font-family:sans-serif;margin-right:8px;vertical-align:middle}
+.areacard h3{display:inline;vertical-align:middle;font-size:19px;margin:0}
+.areacard .cat{display:inline-block;font-size:12px;background:#f3e3d3;color:var(--shu2);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.areacard ul{margin:6px 0;padding-left:1.3em}
+.areacard li{margin:4px 0}
+.photo{background:#eef2ee;border:1px solid #cfdccf;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
+.nextbtn{display:flex;gap:10px;margin-top:14px}
+.nextbtn button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--gold);background:var(--card);font-family:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.nextbtn button.primary{background:var(--shu);border-color:var(--shu);color:#fff}
+ol.route{list-style:none;margin:0;padding:0}
+ol.route li{position:relative;padding:0 0 18px 44px}
+ol.route li::before{content:attr(data-n);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--shu);color:#fff;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-weight:700;font-size:14px}
+ol.route li::after{content:"";position:absolute;left:14px;top:36px;bottom:0;border-left:2px dotted var(--gold)}
+ol.route li:last-child::after{display:none}
+ol.route .t{font-weight:700}
+ol.route .time{color:var(--shu2);font-size:13px;font-family:sans-serif}
+.check{display:flex;align-items:flex-start;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:48px}
+.check input{width:24px;height:24px;margin-top:2px;accent-color:var(--shu);flex:0 0 auto}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+textarea{width:100%;min-height:110px;font-size:16px;font-family:inherit;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,253,247,.97);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;min-height:60px;background:none;border:none;font-family:inherit;font-size:13px;color:var(--muted);cursor:pointer;padding:6px 2px}
+nav.tabs button .ic{display:block;font-size:20px;line-height:1.2}
+nav.tabs button.sel{color:var(--shu);font-weight:700}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{padding:8px 0 8px 92px;position:relative;border-bottom:1px dashed var(--line)}
+.timeline .y{position:absolute;left:0;top:8px;font-family:sans-serif;font-weight:700;color:var(--shu2);font-size:14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>靖国神社ナビ</h1>
+  <div class="sub">2026年12月30日（水）靖国神社 → 遊就館 → 皇居外苑・北の丸公園</div>
+</header>
+<main>
+
+<section class="tab active" id="tab-map">
+  <div class="notice">営業時間（2026-12-29確認）：靖国神社 06:00–17:00／遊就館 09:00–16:30（最終入館16:00）／茶寮「結」09:30–16:30。皇居東御苑は年末休園（12/28–1/3）のため、外苑・二重橋・北の丸公園のみ回ります。</div>
+  <div class="mapwrap" role="img" aria-label="靖国神社境内マップ略図">
+  <svg viewBox="0 0 400 560" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e9e2cd"/><stop offset="1" stop-color="#f4eedb"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="400" height="560" fill="url(#sky)"/>
+    <g fill="#7d8b74" opacity=".85">
+      <circle cx="52" cy="90" r="26"/><circle cx="86" cy="60" r="20"/><circle cx="348" cy="80" r="26"/>
+      <circle cx="318" cy="52" r="18"/><circle cx="44" cy="250" r="24"/><circle cx="360" cy="240" r="24"/>
+      <circle cx="52" cy="420" r="24"/><circle cx="356" cy="420" r="22"/><circle cx="70" cy="510" r="20"/>
+      <circle cx="338" cy="512" r="20"/>
+    </g>
+    <g fill="#95a487" opacity=".8">
+      <circle cx="110" cy="120" r="16"/><circle cx="292" cy="120" r="16"/><circle cx="96" cy="330" r="15"/>
+      <circle cx="306" cy="330" r="15"/><circle cx="104" cy="470" r="14"/><circle cx="298" cy="470" r="14"/>
+    </g>
+    <path d="M186 560 L192 120 L208 120 L214 560 Z" fill="#ddd2b8"/>
+    <path d="M200 560 L200 120" stroke="#c9b98f" stroke-width="2" stroke-dasharray="3 7"/>
+    <path d="M200 522 L200 448 L200 372 L200 300 L200 216 L292 250 L116 196 L112 300 L300 402" fill="none" stroke="#a83226" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+    <g stroke="#5a4a36" stroke-width="1.6">
+      <path d="M150 108 L200 78 L250 108 L238 108 L238 128 L162 128 L162 108 Z" fill="#6b5b45"/>
+      <rect x="170" y="128" width="60" height="16" fill="#e8dcc0"/>
+      <path d="M142 196 L200 162 L258 196 L244 196 L244 220 L156 220 L156 196 Z" fill="#7a6a50"/>
+      <rect x="164" y="220" width="72" height="18" fill="#f0e4c8"/>
+      <path d="M150 292 L200 264 L250 292 L238 292 L238 316 L162 316 L162 292 Z" fill="#8a7554"/>
+      <rect x="170" y="316" width="60" height="14" fill="#e8dcc0"/>
+      <circle cx="188" cy="306" r="6" fill="#c9a227" stroke="none"/>
+      <circle cx="212" cy="306" r="6" fill="#c9a227" stroke="none"/>
+      <path d="M58 196 L116 168 L174 196 L162 196 L162 226 L70 226 L70 196 Z" fill="#77684f"/>
+      <rect x="78" y="226" width="76" height="20" fill="#eee2c6"/>
+      <path d="M252 396 L300 372 L348 396 L338 396 L338 420 L262 420 L262 396 Z" fill="#8a7554"/>
+      <rect x="270" y="420" width="60" height="16" fill="#f0e4c8"/>
+      <path d="M84 300 L112 282 L140 300 L132 300 L132 318 L92 318 L92 300 Z" fill="#77684f"/>
+      <rect x="98" y="318" width="28" height="12" fill="#eee2c6"/>
+    </g>
+    <g fill="#4a5a52">
+      <rect x="158" y="356" width="84" height="7" rx="3"/>
+      <rect x="166" y="368" width="68" height="5" rx="2"/>
+      <rect x="172" y="356" width="8" height="34"/>
+      <rect x="220" y="356" width="8" height="34"/>
+      <rect x="138" y="492" width="124" height="10" rx="4"/>
+      <rect x="150" y="508" width="100" height="7" rx="3"/>
+      <rect x="158" y="492" width="11" height="52"/>
+      <rect x="231" y="492" width="11" height="52"/>
+    </g>
+    <g fill="#5d5648"><rect x="194" y="428" width="12" height="22"/><circle cx="200" cy="420" r="7"/></g>
+    <g stroke="#6e5a44" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M292 268 L292 238 M292 248 L272 228 M292 244 L312 226 M292 238 L284 216 M292 238 L302 218"/>
+    </g>
+    <text x="200" y="24" text-anchor="middle" font-size="13" fill="#6f6455" font-family="sans-serif">境内略図（縮尺・方位は目安）</text>
+    <text x="362" y="36" font-size="12" fill="#6f6455" font-family="sans-serif">N ↑</text>
+    <g id="pins"></g>
+  </svg>
+  </div>
+  <div class="areachips" id="areachips" aria-label="エリア一覧"></div>
+  <div class="card areacard" id="areacard" aria-live="polite"></div>
+</section>
+
+<section class="tab" id="tab-route">
+  <h2>明日の巡り方</h2>
+  <ol class="route">
+    <li data-n="1"><span class="t">靖国神社に到着・参拝</span> <span class="time">朝のうちが静か</span><br>第一鳥居から参道を進み、第二鳥居・神門をくぐって拝殿前で参拝します。参道中央（正中）は神様の通り道とされるため、少し端を歩くのが作法です。</li>
+    <li data-n="2"><span class="t">境内を一巡</span> <span class="time">30分ほど</span><br>桜の標本木、鎮霊社などを回ります。冬の境内は銀杏の葉が落ち、建物の輪郭がよく見えます。</li>
+    <li data-n="3"><span class="t">遊就館</span> <span class="time">09:00–16:30／最終入館16:00</span><br>1階玄関ホールの大型展示（零式艦上戦闘機五二型、C56形蒸気機関車など）から、2階の常設展示へ。全部を丁寧に見ると90分以上かかるため、見どころを絞るのがおすすめです。</li>
+    <li data-n="4"><span class="t">昼食：茶寮「結」</span> <span class="time">09:30–16:30</span><br>境内の休憩・食事処。混む前に早めの昼食にすると午後の移動が楽です。</li>
+    <li data-n="5"><span class="t">皇居外苑・二重橋</span><br>九段下から大手町方面へ移動し、外苑の松と二重橋を眺めます。東御苑は年末休園（12/28–1/3）のため入れません。</li>
+    <li data-n="6"><span class="t">北の丸公園</span><br>武道館のある北の丸公園を散策して締めくくります。夕方は冷えるので、防寒を一段足して。</li>
+  </ol>
+
+  <h2>参拝の作法</h2>
+  <div class="card">
+    <p><strong>二礼二拍手一礼</strong>が基本です。</p>
+    <ol>
+      <li>鳥居をくぐる前に一礼し、参道の端を歩きます。</li>
+      <li>手水舎で手と口を清めます（柄杓の水を左手→右手→口の順に）。</li>
+      <li>拝殿前で賽銭を入れ、鈴があれば鳴らします。</li>
+      <li>二回深くお辞儀（二礼）、胸の前で二回拍手（二拍手）、心を込めて祈り、最後に一回お辞儀（一礼）。</li>
+      <li>帰りも鳥居を出る前に振り返って一礼します。</li>
+    </ol>
+    <p class="small">靖国神社は戦没者を祀る神社です。境内では静かに過ごすことが案内されています。</p>
+  </div>
+
+  <h2>遊就館の見どころ順</h2>
+  <div class="card">
+    <ol>
+      <li><strong>零式艦上戦闘機五二型</strong>（1階玄関ホール、復元機）</li>
+      <li><strong>C56形31号蒸気機関車</strong>（泰緬鉄道で使われた機関車）</li>
+      <li><strong>艦上爆撃機「彗星」</strong>と<strong>桜花</strong>（大展示室）</li>
+      <li><strong>回天一型</strong>（人間魚雷）</li>
+      <li><strong>九七式中戦車チハ</strong>などの車両・火砲</li>
+      <li>2階常設展示の遺品・書簡（時間を区切って）</li>
+    </ol>
+    <p class="small">撮影は玄関ホールなど許可された場所のみで、常設展示室内は原則撮影できません。館内の案内表示に従ってください。</p>
+  </div>
+
+  <h2>写真スポット（α6400）</h2>
+  <div class="card">
+    <ul>
+      <li><strong>第一鳥居と参道</strong>：参道の少し横から。E PZ 16-50mmの16mm側で鳥居の大きさを入れ、銀杏並木の奥行きを出す。</li>
+      <li><strong>神門の菊花紋</strong>：正面やや斜めから。55-210mmで紋章と扉の質感を切り取る。</li>
+      <li><strong>拝殿の屋根と幕</strong>：中門鳥居の手前から。冬の低い光で銅板屋根の色が出ます。拝殿内部・本殿内部に向けた撮影はできません。</li>
+      <li><strong>桜の標本木</strong>：冬は枝ぶりが主役。55-210mmで枝と空を。</li>
+      <li><strong>遊就館玄関ホール</strong>：零戦は16-50mmで斜め前から。撮影可否は館内表示を確認。</li>
+      <li><strong>二重橋と外苑の松</strong>：午後は西日が橋に当たります。55-210mmで圧縮すると松と橋が重なります。</li>
+    </ul>
+    <p class="small">境内は慰霊の場です。参拝者を特定できる撮り方や、三脚での長時間占有は避けてください。ドローンは禁止されています。</p>
+  </div>
+</section>
+
+<section class="tab" id="tab-history">
+  <h2>靖国神社の歴史</h2>
+  <div class="card">
+    <p>靖国神社は東京都千代田区九段北にある神社で、1853年（嘉永6年）以降の国事に殉難した人々、約246万6千余柱を祀るとされています。軍人だけでなく、軍属・文官・民間人、従軍看護婦や学徒動員で亡くなった人々なども含まれます。</p>
+    <ul class="timeline">
+      <li><span class="y">1869年</span>明治天皇の勅命により「東京招魂社」として創建。戊辰戦争の戦没者を祀るため、大村益次郎の発案によると伝えられます。</li>
+      <li><span class="y">1879年</span>「靖国神社」に改称。「靖国」は『春秋左氏伝』の「吾以靖國也（国を靖んずる）」を典拠に明治天皇が命名したとされます。</li>
+      <li><span class="y">1882年</span>遊就館が開館。祭神ゆかりの資料を展示する宝物館で、日本最古級の軍事博物館とされます。</li>
+      <li><span class="y">1887年</span>第二鳥居（青銅製）が建立。青銅製鳥居としては最大級とされます。</li>
+      <li><span class="y">1934年</span>神門が完成。伊東忠太の設計で、扉には直径約1.5mの菊花紋が付けられています。</li>
+      <li><span class="y">1945年以降</span>第二次世界大戦後、国家の管理を離れて宗教法人となりました。</li>
+      <li><span class="y">1966年〜</span>境内のソメイヨシノが気象庁の東京の桜の標本木として使われています。</li>
+      <li><span class="y">1974年</span>第一鳥居（大鳥居）が耐候性鋼で再建。高さ約25m、笠木の長さ約34m。</li>
+    </ul>
+    <p class="small">合祀の経緯や参拝をめぐっては国内外でさまざまな議論があります。ここでは事実の記述に留めます。</p>
+  </div>
+
+  <h2>営業時間・案内</h2>
+  <div class="card">
+    <table class="hours">
+      <tr><th>靖国神社</th><td>06:00–17:00（開門・閉門）</td></tr>
+      <tr><th>遊就館</th><td>09:00–16:30（最終入館16:00）</td></tr>
+      <tr><th>茶寮「結」</th><td>09:30–16:30</td></tr>
+      <tr><th>皇居東御苑</th><td>年末休園 12/28–1/3（外苑・北の丸公園は常時開放区域）</td></tr>
+    </table>
+    <p class="small">2026-12-29確認。当日の掲示で変更がないか現地でも確認してください。</p>
+  </div>
+
+  <h2>皇居側の案内</h2>
+  <div class="card">
+    <p><strong>皇居外苑</strong>は皇居の東側に広がる芝生と松の景観で、二重橋（正門石橋・正門鉄橋）を望めます。<strong>北の丸公園</strong>は皇居の北側、武道館や科学技術館のある緑地です。東御苑は年末休園のため、明日は外苑と北の丸公園の常時開放区域を回る形になります。</p>
+  </div>
+</section>
+
+<section class="tab" id="tab-check">
+  <h2>持ち物チェック</h2>
+  <div class="card" id="checklist"></div>
+  <h2>時刻メモ</h2>
+  <div class="card">
+    <p class="small">出発・到着・昼食などの時刻を自由に書けます。端末に保存されます。</p>
+    <textarea id="memo" placeholder="例）08:30 九段下着／09:00 遊就館／12:00 茶寮「結」"></textarea>
+  </div>
+  <div class="notice">一式はKindleなしの軽い構成で決まっています。カメラバッグの中身（α6400・財布ポーチ・AirPods Pro 2・モバイルバッテリー・スポーツサングラス）を出発前に確認してください。</div>
+</section>
+
+</main>
+<nav class="tabs" aria-label="タブ">
+  <button data-tab="map" class="sel"><span class="ic">🗺</span>マップ</button>
+  <button data-tab="route"><span class="ic">👣</span>巡り方</button>
+  <button data-tab="history"><span class="ic">📖</span>歴史・案内</button>
+  <button data-tab="check"><span class="ic">✓</span>チェック</button>
+</nav>
+
+<script>
+"use strict";
+const AREAS=[
+{id:"torii1",n:1,name:"第一鳥居（大鳥居）",cat:"入口",x:200,y:522,
+ desc:"境内入口に立つ高さ約25m、笠木の長さ約34mの大鳥居です。初代は1921年に建てられ、現在のものは1974年に耐候性鋼で再建されました。表面の色は塗装ではなく錆の色で、朱色ではありません。",
+ points:["日本有数の大きさの鳥居","参道の銀杏並木が奥へ続く","冬は葉が落ちて骨格がよく見える"],
+ photo:"参道の少し横から、E PZ 16-50mmの16mm側で鳥居全体と参道の奥行きを。"},
+{id:"statue",n:2,name:"大村益次郎銅像",cat:"参道",x:200,y:448,
+ desc:"参道中央に立つ、近代陸軍の創設者とされる大村益次郎の銅像です。靖国神社の前身・東京招魂社の創建は大村の発案によると伝えられています。日本で初期の西洋式銅像の一つとされます。",
+ points:["東京招魂社創建の発案者とされる人物","参道の軸線上に立つ"],
+ photo:"55-210mmで像と後方の第二鳥居を重ねると奥行きが出ます。"},
+{id:"torii2",n:3,name:"第二鳥居",cat:"参道",x:200,y:372,
+ desc:"1887年（明治20年）に大阪砲兵工廠で鋳造された青銅製の鳥居で、青銅製としては最大級とされます。境内にある鳥居の中で最も古いものです。",
+ points:["青銅製で重厚な質感","奥に神門・拝殿が見通せる"],
+ photo:"鳥居の額に神門を入れる構図が定番。16-50mmで。"},
+{id:"shinmon",n:4,name:"神門",cat:"門",x:200,y:300,
+ desc:"1934年（昭和9年）に完成した檜造りの門で、伊東忠太の設計です。中央の扉には直径約1.5mの十六弁の菊花紋が付けられています。ここから先が内苑です。",
+ points:["金色の菊花紋が目印","切妻造・銅板葺、高さ約6m"],
+ photo:"正面やや斜めから、55-210mmで菊花紋と扉の木目を切り取る。"},
+{id:"haiden",n:5,name:"拝殿・本殿",cat:"参拝",x:200,y:216,
+ desc:"中門鳥居の先にある拝殿（1901年建立とされます）で参拝します。その奥の本殿（1872年建立とされます）に祭神が祀られ、一般の参拝者は本殿には入れません。拝殿・本殿の内部に向けた撮影はできません。",
+ points:["参拝は二礼二拍手一礼","白地に菊花紋の幕が目印","内部撮影は不可"],
+ photo:"中門鳥居の手前から屋根と幕を。冬の低い光で銅板屋根の色が出ます。"},
+{id:"sakura",n:6,name:"桜の標本木",cat:"自然",x:292,y:250,
+ desc:"境内のソメイヨシノで、1966年から気象庁が東京の桜の開花・満開を判定する標本木として使っています。5〜6輪が開くと東京の開花が発表されます。境内には約600本の桜があるとされます。",
+ points:["東京の開花宣言の基準の木","冬は枝ぶりが見どころ"],
+ photo:"55-210mmで枝と冬空を。垣根内には入らないこと。"},
+{id:"yushukan",n:7,name:"遊就館",cat:"博物館",x:116,y:196,
+ desc:"1882年（明治15年）に開館した、祭神ゆかりの資料を展示する宝物館です。1階玄関ホールには零式艦上戦闘機五二型（復元機）やC56形蒸気機関車などの大型展示があり、2階に常設展示室が広がります。",
+ points:["零戦五二型・彗星・桜花・回天","泰緬鉄道のC56形31号機関車","遺品・書簡の展示は時間を区切って"],
+ photo:"玄関ホールは撮影可能な範囲で。常設展示室内は原則撮影不可、館内表示を確認。"},
+{id:"chinrei",n:8,name:"鎮霊社",cat:"社",x:112,y:300,
+ desc:"本殿の裏手にある小社で、靖国神社に祀られていない戦没者や、戦争で亡くなった人々の霊を慰めるために1965年に創建されたとされます。通常は門が閉じられており、外から拝む形になります。",
+ points:["1965年創建とされる","外から静かに拝む場所"],
+ photo:"撮影は控えめに。建物と木立の静けさを16-50mmで。"},
+{id:"saryo",n:9,name:"茶寮「結」",cat:"休憩・食事",x:300,y:402,
+ desc:"境内の休憩・食事処です。明日の昼食候補で、営業は09:30–16:30（2026-12-29確認）。参拝と遊就館の合間の休憩に使えます。",
+ points:["昼食と休憩の拠点","混む前に早めがおすすめ"],
+ photo:"外観と境内の緑を。店内は他の客に配慮して。"},
+{id:"reijibo",n:10,name:"霊璽簿奉安殿",cat:"施設",x:200,y:150,
+ desc:"本殿の奥にある建物で、合祀された人々の名前が記された霊璽簿が納められています。1972年に建立されたとされます。一般の参拝者は入ることはできず、外観も拝殿側からは見えにくい場所です。",
+ points:["霊璽簿を納める建物","一般参拝者は入場不可"],
+ photo:"撮影対象にはなりません。拝殿前で静かに参拝を。"}
+];
+const CHECKS=["ダウン（Olive）","メリノインナー","フリース","ウォームイージーパンツ","トレックシューズ","α6400＋E PZ 16-50mm","E 55-210mm","財布ポーチ","AirPods Pro 2","モバイルバッテリー","スポーツサングラス","防寒（手袋・帽子など）"];
+const $=s=>document.querySelector(s);
+let selId="torii1";
+function loadJSON(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function renderPins(){
+  const g=$("#pins");g.innerHTML="";
+  AREAS.forEach(a=>{
+    const el=document.createElementNS("http://www.w3.org/2000/svg","g");
+    el.setAttribute("class","pin"+(a.id===selId?" sel":""));
+    el.setAttribute("tabindex","0");el.setAttribute("role","button");
+    el.setAttribute("aria-label",a.n+" "+a.name);
+    el.innerHTML='<circle class="halo" cx="'+a.x+'" cy="'+a.y+'" r="24"/><circle class="core" cx="'+a.x+'" cy="'+a.y+'" r="15"/><text x="'+a.x+'" y="'+(a.y+1)+'">'+a.n+"</text>";
+    el.addEventListener("click",()=>selectArea(a.id,true));
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectArea(a.id,true)}});
+    g.appendChild(el);
+  });
+  const chips=$("#areachips");chips.innerHTML="";
+  AREAS.forEach(a=>{
+    const b=document.createElement("button");
+    b.textContent=a.n+". "+a.name;
+    b.className=a.id===selId?"sel":"";
+    b.setAttribute("aria-pressed",a.id===selId?"true":"false");
+    b.addEventListener("click",()=>selectArea(a.id,true));
+    chips.appendChild(b);
+  });
+}
+function renderCard(){
+  const a=AREAS.find(x=>x.id===selId)||AREAS[0];
+  const idx=AREAS.indexOf(a);
+  const prev=AREAS[(idx-1+AREAS.length)%AREAS.length];
+  const next=AREAS[(idx+1)%AREAS.length];
+  $("#areacard").innerHTML=
+    '<span class="no">'+a.n+'</span><h3>'+a.name+'</h3><span class="cat">'+a.cat+'</span>'+
+    "<p>"+a.desc+"</p>"+
+    "<strong>見どころ</strong><ul>"+a.points.map(p=>"<li>"+p+"</li>").join("")+"</ul>"+
+    '<div class="photo">📷 写真の目安：'+a.photo+"</div>"+
+    '<div class="nextbtn"><button id="prevBtn">← '+prev.n+". "+prev.name+'</button>'+
+    '<button id="nextBtn" class="primary">次へ：'+next.n+". "+next.name+" →</button></div>";
+  $("#prevBtn").addEventListener("click",()=>selectArea(prev.id,false));
+  $("#nextBtn").addEventListener("click",()=>selectArea(next.id,false));
+}
+function selectArea(id,scroll){
+  selId=id;renderPins();renderCard();
+  if(scroll){const c=$("#areacard");if(c)c.scrollIntoView({behavior:"smooth",block:"nearest"})}
+}
+function renderChecks(){
+  const state=loadJSON("yasukuni-navi:checks",{});
+  const box=$("#checklist");box.innerHTML="";
+  CHECKS.forEach((label,i)=>{
+    const lab=document.createElement("label");
+    lab.className="check"+(state[i]?" done":"");
+    const input=document.createElement("input");
+    input.type="checkbox";input.checked=!!state[i];
+    input.setAttribute("aria-label",label);
+    input.addEventListener("change",()=>{
+      const s=loadJSON("yasukuni-navi:checks",{});
+      s[i]=input.checked;saveJSON("yasukuni-navi:checks",s);
+      lab.classList.toggle("done",input.checked);
+    });
+    const span=document.createElement("span");span.textContent=label;
+    lab.appendChild(input);lab.appendChild(span);box.appendChild(lab);
+  });
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("sel",x===b));
+    document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("active",s.id==="tab-"+b.dataset.tab));
+    window.scrollTo({top:0});
+  });
+});
+const memo=$("#memo");
+try{memo.value=localStorage.getItem("yasukuni-navi:memo")||""}catch(e){}
+memo.addEventListener("input",()=>{try{localStorage.setItem("yasukuni-navi:memo",memo.value)}catch(e){}});
+renderPins();renderCard();renderChecks();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>

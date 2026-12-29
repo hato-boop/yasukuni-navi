@@ -1,0 +1,14 @@
+{
+  "name": "靖国神社ナビ",
+  "short_name": "靖国ナビ",
+  "description": "靖国神社の境内マップ・歴史・巡り方ガイド（オフライン対応）",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#7a1f1f",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
